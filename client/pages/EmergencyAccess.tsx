@@ -30,33 +30,40 @@ export default function EmergencyAccess() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const scannerRef = useRef<QrScanner | null>(null);
 
-  const startScanning = async () => {
+  const startScanning = () => {
     setError(null);
     setBadge(null);
     setState('scanning');
+  };
 
-    if (!videoRef.current) return;
+  useEffect(() => {
+    if (state !== 'scanning' || !videoRef.current) return;
 
-    try {
-      const scanner = new QrScanner(
-        videoRef.current,
-        (result) => handleDecoded(result.data),
-        {
-          preferredCamera: 'environment',
-          highlightScanRegion: true,
-          highlightCodeOutline: true,
-        },
-      );
-      scannerRef.current = scanner;
-      await scanner.start();
-    } catch (err) {
+    const scanner = new QrScanner(
+      videoRef.current,
+      (result) => handleDecoded(result.data),
+      {
+        preferredCamera: 'environment',
+        highlightScanRegion: true,
+        highlightCodeOutline: true,
+      },
+    );
+    scannerRef.current = scanner;
+
+    scanner.start().catch((err) => {
       console.error('Camera error:', err);
       setError(
         "Impossible d'accéder à la caméra. Vérifiez que l'autorisation caméra est bien accordée à l'application dans les paramètres du téléphone.",
       );
       setState('error');
-    }
-  };
+    });
+
+    return () => {
+      scanner.stop();
+      scanner.destroy();
+      if (scannerRef.current === scanner) scannerRef.current = null;
+    };
+  }, [state]);
 
   const stopScanning = () => {
     scannerRef.current?.stop();
