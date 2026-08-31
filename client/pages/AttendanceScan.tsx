@@ -214,7 +214,13 @@ export default function AttendanceScan() {
 
             {state === 'scanning' && (
               <div>
-                <video ref={videoRef} className="w-full rounded-lg bg-black aspect-square object-cover" />
+                <video
+                  ref={videoRef}
+                  autoPlay
+                  playsInline
+                  muted
+                  className="w-full rounded-lg bg-black aspect-square object-cover"
+                />
                 <button
                   onClick={() => {
                     stopScanning();
