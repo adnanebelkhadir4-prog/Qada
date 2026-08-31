@@ -5,6 +5,7 @@ import { handleDemo } from "./routes/demo";
 import authRoutes from "./routes/auth";
 import attendanceRoutes from "./routes/attendance";
 import membershipRoutes from "./routes/membership";
+import sessionsRoutes from "./routes/sessions";
 
 export function createServer() {
   const app = express();
@@ -24,6 +25,7 @@ export function createServer() {
   app.use("/api/auth", authRoutes);
   app.use("/api/attendance", attendanceRoutes);
   app.use("/api/membership", membershipRoutes);
+  app.use("/api/sessions", sessionsRoutes);
 
   return app;
 }

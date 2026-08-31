@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { Upload, X, AlertCircle } from 'lucide-react';
+import { apiRequest } from '../lib/api';
+import { API_BASE_URL } from '../lib/apiConfig';
 import { supabase } from '../lib/supabase';
 
 interface SessionForm5WProps {
@@ -96,10 +98,10 @@ export default function SessionForm5W({ onSuccess, onCancel }: SessionForm5WProp
         }
       }
 
-      // Save session to Supabase
-      const { error: insertError } = await supabase
-        .from('sessions')
-        .insert({
+      await apiRequest(`${API_BASE_URL}/api/sessions`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
           title: formData.title,
           date_time: formData.date,
           location: formData.location,
@@ -107,10 +109,8 @@ export default function SessionForm5W({ onSuccess, onCancel }: SessionForm5WProp
           objective: formData.objective,
           methodology: formData.method,
           logos: imageUrls,
-          created_at: new Date().toISOString(),
-        });
-
-      if (insertError) throw insertError;
+        }),
+      });
 
       setSuccess(true);
       setFormData({
